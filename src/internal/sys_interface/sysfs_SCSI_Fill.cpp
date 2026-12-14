@@ -690,7 +690,7 @@ namespace lsvpd
 						  string *format,
 						  int pageCode)
 	{
-		int eof[30]; // End of field pointers
+		vector<int> eof; // End of field pointers
 		int fieldTotal = 0;
 		int fieldNum = 0;
 		int tempCurLoc, dataCurLoc;
@@ -706,13 +706,12 @@ namespace lsvpd
 
 		for (int i = 0; i < (int) (*format).length(); i++)
 			if ((*format)[i] == ',') {
-				eof[fieldTotal] = i;
-				fieldTotal++;
+				eof.push_back(i);
 			}
-		if (fieldTotal > 0) {
-			fieldTotal++;
-			eof[fieldTotal] = strlen(data);
-		}
+		if (!eof.empty())
+			eof.push_back(static_cast<int>(format->length()));
+
+		fieldTotal = static_cast<int>(eof.size());
 
 		// Walk each field in the template, grabbing data as we go
 		tempCurLoc = 0; //Skip size specifier
